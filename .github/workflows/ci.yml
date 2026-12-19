@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Internal link check
+        run: python3 scripts/check-links.py
+  code-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: JavaScript tests
+        run: node --test 'calculators/*.test.js' 'code-snippets/javascript/*.test.js'
+      - name: Python tests
+        run: python3 -m unittest discover -s code-snippets/python -p 'test_*.py'
+      - name: SQL smoke test
+        run: python3 code-snippets/sql/run_queries.py
